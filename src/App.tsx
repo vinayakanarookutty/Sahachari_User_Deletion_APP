@@ -1,15 +1,20 @@
-import React, { useState, useRef } from 'react';
+import { useState, useRef } from 'react';
 import emailjs from '@emailjs/browser';
 
 const App = () => {
-  const form = useRef();
-  const [status, setStatus] = useState('idle'); // idle, sending, success, error
+  // 1. Explicitly type the ref as an HTMLFormElement
+  const form = useRef<HTMLFormElement>(null);
+  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
 
-  const sendEmail = (e) => {
+  // 2. Add the FormEvent type to the handler
+  const sendEmail = (e: any) => {
     e.preventDefault();
+    
+    // Safety check to ensure form.current is not null
+    if (!form.current) return;
+
     setStatus('sending');
 
-    // Replace these with your actual EmailJS IDs
     const SERVICE_ID = 'service_mn39u6r';
     const TEMPLATE_ID = 'template_8cgerma';
     const PUBLIC_KEY = '0wDBbbH0zQqdlyrYd';
@@ -41,7 +46,6 @@ const App = () => {
           </div>
         ) : (
           <form ref={form} onSubmit={sendEmail} className="space-y-4">
-            {/* Hidden field for App Name in template */}
             <input type="hidden" name="app_name" value="Sahachari" /> 
             
             <div>
@@ -59,7 +63,7 @@ const App = () => {
               <label className="block text-sm font-medium text-slate-700 mb-1">Reason for leaving (Optional)</label>
               <textarea 
                 name="reason" 
-                rows="3"
+                rows={3} // 3. Changed "3" (string) to {3} (number)
                 className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-red-500 outline-none"
               ></textarea>
             </div>
